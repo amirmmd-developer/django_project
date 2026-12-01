@@ -6,17 +6,21 @@ from rest_framework.response import Response
 
 from home.services import serch , show_category , get_product_by_category
 
+from home.serializers import HomeCategorySerializer , HomeProductSerializer
+
 class ShowCategorys(APIView):
 
     def get(self , request):
 
         categorys = show_category()
 
-        return Response(categorys , status=status.HTTP_200_OK)
+        serializer = HomeCategorySerializer(categorys , many = True)
+
+        return Response(serializer.data , status=status.HTTP_200_OK)
 
 class Serch(APIView):
 
-    def post(self , request):
+    def get(self , request):
 
         product_name = request.query_params.get('product_name')
 
@@ -26,18 +30,16 @@ class Serch(APIView):
 
         product = serch(product_name=product_name)
 
-        return Response({'data' : product} , status=status.HTTP_200_OK)
+        serializer = HomeProductSerializer(product , many = True)
+
+        return Response({'data' : serializer.data} , status=status.HTTP_200_OK)
 
 class ProductsInCategorys(APIView):
 
-    def post(self , request):
-
-        category_id = request.query_params.get('category_id')
-
-        if not category_id:
-
-            return Response({'eror' : 'invalid category id'} , status=status.HTTP_400_BAD_REQUEST)
+    def get(self , request , category_id):
 
         category = get_product_by_category(category_id=category_id)
 
-        return Response({'data' : category} , status=status.HTTP_200_OK)
+        serializer = HomeProductSerializer(category , many = True)
+
+        return Response({'data' : serializer.data} , status=status.HTTP_200_OK)
